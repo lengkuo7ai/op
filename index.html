@@ -19,12 +19,22 @@
   <div id="fallback"></div>
 </div>
 <script>
-fetch('target.json?t=' + Date.now(), { cache: 'no-store' })
-  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (j) { if (j && j.url) location.replace(j.url); else throw new Error('no url'); })
-  .catch(function () {
+(function () {
+  var stamp = Date.now();
+  var raw = 'https://raw.githubusercontent.com/lengkuo7ai/op/main/target.json?t=' + stamp;
+  var page = 'target.json?t=' + stamp;
+  function go(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { if (!j || !j.url) throw new Error('no url'); location.replace(j.url); });
+  }
+  function wait(p, ms) {
+    return Promise.race([p, new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, ms); })]);
+  }
+  wait(go(raw), 2500).catch(function () { return wait(go(page), 4000); }).catch(function () {
     document.getElementById('fallback').innerHTML = '跳转失败，请稍后刷新，或直接访问：<br><a href="target.json">target.json</a>';
   });
+})();
 </script>
 </body>
 </html>
